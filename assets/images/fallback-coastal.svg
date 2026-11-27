@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1200" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D355E"/>
+      <stop offset="52%" stop-color="#0F5F6E"/>
+      <stop offset="100%" stop-color="#0B2239"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.28" r="0.35">
+      <stop offset="0%" stop-color="#FAB831" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FAB831" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#sky)"/>
+  <rect width="1200" height="720" fill="url(#sun)"/>
+  <path d="M0 470C180 410 340 430 520 470C700 510 920 430 1200 450V720H0V470Z" fill="#0F766E" fill-opacity="0.45"/>
+  <path d="M0 540C210 490 410 560 640 530C870 500 1030 520 1200 500V720H0V540Z" fill="#0B2D48" fill-opacity="0.75"/>
+  <path d="M0 610C260 580 510 640 790 600C980 573 1100 590 1200 580V720H0V610Z" fill="#071B2E"/>
+  <g opacity="0.22" stroke="#FFFFFF" stroke-width="2">
+    <path d="M90 575C160 560 220 560 290 575"/>
+    <path d="M480 615C560 600 630 600 710 615"/>
+    <path d="M840 585C920 570 980 570 1060 585"/>
+  </g>
+</svg>

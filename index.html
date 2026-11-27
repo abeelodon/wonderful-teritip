@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeritipLoka — Wonderful Teritip | Pariwisata Kelurahan Teritip</title>
+  <link rel="icon" type="image/png" href="assets/icons/lambang-balikpapan.png" />
+  <meta name="description" content="Portal pariwisata Kelurahan Teritip, Kecamatan Balikpapan Timur, Kota Balikpapan — Wonderful Teritip." />
+
+  <!-- Tipografi Editorial Portal Indonesia (ala detik.com): Open Sans (Body/Artikel) + Plus Jakarta Sans (Heading & UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN + Sinkronisasi Font System -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Open Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Open Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Design System -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-white text-[#16262E] selection:bg-[#0E7C6B] selection:text-white">
+  <a href="#app-main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#16262E] focus:text-white focus:text-xs focus:font-semibold">
+    Langsung ke konten utama
+  </a>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN NAVBAR (TRANSPARAN MURNI DI HERO, IVORY/PUTIH BERSIH SAAT SCROLL)-->
+  <!-- ===================================================================== -->
+  <header id="site-navbar" class="site-navbar is-transparent" role="banner">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-[74px] md:h-[80px] gap-4">
+        <!-- Brand Lockup Kiri (Lambang Resmi Kota Balikpapan + Kelurahan Teritip) -->
+        <button
+          type="button"
+          onclick="TeritipNav.navigate('#beranda')"
+          class="flex items-center gap-3 text-left group shrink-0"
+          aria-label="Kembali ke Beranda TeritipLoka Kelurahan Teritip"
+        >
+          <img
+            src="assets/icons/lambang-balikpapan.png"
+            alt="Lambang Kota Balikpapan"
+            class="h-9 sm:h-10 w-auto object-contain drop-shadow-sm group-hover:opacity-90 transition-opacity"
+          />
+          <div>
+            <span id="nav-brand-title" class="block font-display text-[15px] sm:text-base font-extrabold tracking-[-0.01em] uppercase text-white leading-tight">
+              Kelurahan Teritip
+            </span>
+            <span id="nav-brand-sub" class="block text-[11px] font-medium text-white/85 leading-tight mt-0.5">
+              Kec. Balikpapan Timur, Kota Balikpapan
+            </span>
+          </div>
+        </button>
+
+        <!-- 5 Menu Utama Desktop -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Navigasi Utama">
+          <a
+            href="#beranda"
+            data-nav-page="beranda"
+            onclick="event.preventDefault(); TeritipNav.navigate('#beranda')"
+            class="nav-item-trigger"
+          >
+            Beranda
+          </a>
+
+          <!-- PROFIL -->
+          <div class="relative" data-dropdown="profil">
+            <button
+              type="button"
+              data-dropdown-trigger
+              data-nav-page="profil"
+              aria-haspopup="true"
+              aria-expanded="false"
+              class="nav-item-trigger"
+            >
+              <span>Profil</span>
+              <svg class="w-3.5 h-3.5 dd-chevron transition-transform duration-200 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="nav-dropdown-menu" role="menu" aria-label="Submenu Profil Kelurahan">
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#profil/sekilas')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                <span>Sekilas Tentang Kelurahan</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#profil/visi-misi')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+                <span>Visi &amp; Misi</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#profil/pemerintahan')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Pemerintahan Kelurahan</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#profil/potensi')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg></span>
+                <span>Potensi Unggulan</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#profil/ekonomi-budaya')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg></span>
+                <span>Ekonomi &amp; Budaya</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#profil/kontak')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span>
+                <span>Kontak</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- DESTINASI -->
+          <div class="relative" data-dropdown="destinasi">
+            <button
+              type="button"
+              data-dropdown-trigger
+              data-nav-page="destinasi"
+              aria-haspopup="true"
+              aria-expanded="false"
+              class="nav-item-trigger"
+            >
+              <span>Destinasi</span>
+              <svg class="w-3.5 h-3.5 dd-chevron transition-transform duration-200 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="nav-dropdown-menu min-w-[260px]" role="menu" aria-label="Submenu Destinasi Wisata">
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi')" class="nav-dropdown-link font-bold">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg></span>
+                <span>Semua Destinasi</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/pantai-tanjung-bayur')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Pantai Tanjung Bayur</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/pantai-mangrove-pendopo')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Pantai Mangrove Pendopo</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/pasar-tumpah-pringgondani')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Pasar Tumpah Pringgondani</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/kolam-renang-teritip')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Kolam Renang Teritip</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/pemancingan-pondok-nipah')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Pemancingan Pondok Nipah</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/penangkaran-buaya-teritip')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Penangkaran Buaya Teritip</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/pantai-madani-teritip')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Pantai Madani Teritip</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/tambak-soka-teritip')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Tambak Soka Teritip</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#destinasi/sentra-industri-kecil-teritip')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+                <span>Sentra Industri Kecil Teritip</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PUSTAKA -->
+          <div class="relative" data-dropdown="pustaka">
+            <button
+              type="button"
+              data-dropdown-trigger
+              data-nav-page="pustaka"
+              aria-haspopup="true"
+              aria-expanded="false"
+              class="nav-item-trigger"
+            >
+              <span>Pustaka</span>
+              <svg class="w-3.5 h-3.5 dd-chevron transition-transform duration-200 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="nav-dropdown-menu min-w-[220px]" role="menu" aria-label="Submenu Pustaka Digital">
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#pustaka/ebook')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></span>
+                <span>E-Book &amp; Panduan</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#pustaka/video')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></span>
+                <span>Video Dokumentasi</span>
+              </button>
+              <button type="button" role="menuitem" onclick="TeritipNav.navigate('#pustaka/artikel')" class="nav-dropdown-link">
+                <span class="dd-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg></span>
+                <span>Artikel &amp; Blog</span>
+              </button>
+            </div>
+          </div>
+
+          <a
+            href="#kesan"
+            data-nav-page="kesan"
+            onclick="event.preventDefault(); TeritipNav.navigate('#kesan')"
+            class="nav-item-trigger"
+          >
+            Kesan
+          </a>
+        </nav>
+
+        <!-- Kanan: Tombol Sekunder Tiket Saya (Tenang & Selaras) + Hamburger Mobile -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="nav-ticket-btn"
+            onclick="TeritipNav.navigate('#tiket')"
+            aria-label="Buka halaman Tiket Saya"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md transition-all"
+          >
+            <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+            <span class="hidden sm:inline tracking-wide">Tiket Saya</span>
+            <span id="nav-ticket-count" class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#D98A1C] text-white text-[11px] font-bold inline-flex items-center justify-center">1</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-trigger"
+            onclick="TeritipNav.openMobileDrawer()"
+            aria-label="Buka menu navigasi mobile"
+            class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md transition-all"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE SLIDE-OVER DRAWER DENGAN ACCORDION SUBMENU                     -->
+  <!-- ===================================================================== -->
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" aria-hidden="true">
+    <aside class="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Menu Navigasi Mobile">
+      <div class="p-5 border-b border-[#E5ECEB] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="assets/icons/lambang-balikpapan.png" alt="Lambang Kota Balikpapan" class="h-8 w-auto object-contain" />
+          <div>
+            <span class="block font-display text-sm font-extrabold uppercase text-[#16262E] leading-tight">Kelurahan Teritip</span>
+            <span class="block text-[10px] font-medium text-[#6B7B84] leading-tight">Kec. Balikpapan Timur, Kota Balikpapan</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="mobile-drawer-close"
+          onclick="TeritipNav.closeMobileDrawer()"
+          aria-label="Tutup menu"
+          class="w-9 h-9 rounded-lg bg-[#F1F5F5] hover:bg-[#E5ECEB] text-[#182226] flex items-center justify-center"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-1">
+        <button type="button" onclick="TeritipNav.navigate('#beranda')" class="w-full text-left px-3.5 py-3 rounded-lg text-sm font-bold text-[#16262E] hover:bg-[#F1F5F5]">
+          Beranda
+        </button>
+
+        <div>
+          <button
+            type="button"
+            data-mob-acc="profil"
+            aria-expanded="false"
+            onclick="TeritipNav.toggleMobileAccordion('profil')"
+            class="w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-sm font-bold text-[#16262E] hover:bg-[#F1F5F5]"
+          >
+            <span>Profil</span>
+            <svg class="w-4 h-4 acc-chevron transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="mob-acc-profil" class="hidden pl-4 ml-3 border-l border-[#E5ECEB] space-y-1 py-1">
+            <button type="button" onclick="TeritipNav.navigate('#profil/sekilas')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Sekilas Tentang Kelurahan</button>
+            <button type="button" onclick="TeritipNav.navigate('#profil/visi-misi')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Visi &amp; Misi</button>
+            <button type="button" onclick="TeritipNav.navigate('#profil/pemerintahan')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Pemerintahan Kelurahan</button>
+            <button type="button" onclick="TeritipNav.navigate('#profil/potensi')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Potensi Unggulan</button>
+            <button type="button" onclick="TeritipNav.navigate('#profil/ekonomi-budaya')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Ekonomi &amp; Budaya</button>
+            <button type="button" onclick="TeritipNav.navigate('#profil/kontak')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Kontak</button>
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="button"
+            data-mob-acc="destinasi"
+            aria-expanded="false"
+            onclick="TeritipNav.toggleMobileAccordion('destinasi')"
+            class="w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-sm font-bold text-[#16262E] hover:bg-[#F1F5F5]"
+          >
+            <span>Destinasi</span>
+            <svg class="w-4 h-4 acc-chevron transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="mob-acc-destinasi" class="hidden pl-4 ml-3 border-l border-[#E5ECEB] space-y-1 py-1">
+            <button type="button" onclick="TeritipNav.navigate('#destinasi')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-bold text-[#0E7C6B] hover:bg-[#F1F5F5]">Semua Destinasi</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/pantai-tanjung-bayur')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Pantai Tanjung Bayur</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/pantai-mangrove-pendopo')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Pantai Mangrove Pendopo</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/pasar-tumpah-pringgondani')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Pasar Tumpah Pringgondani</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/kolam-renang-teritip')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Kolam Renang Teritip</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/pemancingan-pondok-nipah')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Pemancingan Pondok Nipah</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/penangkaran-buaya-teritip')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Penangkaran Buaya Teritip</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/pantai-madani-teritip')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Pantai Madani Teritip</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/tambak-soka-teritip')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Tambak Soka Teritip</button>
+            <button type="button" onclick="TeritipNav.navigate('#destinasi/sentra-industri-kecil-teritip')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Sentra Industri Kecil Teritip</button>
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="button"
+            data-mob-acc="pustaka"
+            aria-expanded="false"
+            onclick="TeritipNav.toggleMobileAccordion('pustaka')"
+            class="w-full flex items-center justify-between px-3.5 py-3 rounded-lg text-sm font-bold text-[#16262E] hover:bg-[#F1F5F5]"
+          >
+            <span>Pustaka</span>
+            <svg class="w-4 h-4 acc-chevron transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="mob-acc-pustaka" class="hidden pl-4 ml-3 border-l border-[#E5ECEB] space-y-1 py-1">
+            <button type="button" onclick="TeritipNav.navigate('#pustaka/ebook')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">E-Book &amp; Panduan</button>
+            <button type="button" onclick="TeritipNav.navigate('#pustaka/video')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Video Dokumentasi</button>
+            <button type="button" onclick="TeritipNav.navigate('#pustaka/artikel')" class="block w-full text-left px-3 py-2 rounded-md text-xs font-medium text-[#475569] hover:text-[#0E7C6B] hover:bg-[#F1F5F5]">Artikel &amp; Blog</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="TeritipNav.navigate('#kesan')" class="w-full text-left px-3.5 py-3 rounded-lg text-sm font-bold text-[#16262E] hover:bg-[#F1F5F5]">
+          Kesan Pengunjung
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-[#E5ECEB]">
+          <button type="button" onclick="TeritipNav.navigate('#tiket')" class="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-[#16262E] text-white text-xs font-semibold tracking-wide">
+            <span>Tiket Saya</span>
+            <span id="mob-ticket-count" class="px-2 py-0.5 rounded-full bg-[#D98A1C] text-white font-bold">1</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-[#E5ECEB] bg-[#F7F9F9] text-[11px] text-[#64748B]">
+        Kelurahan Teritip · Kecamatan Balikpapan Timur
+      </div>
+    </aside>
+  </div>
+
+  <!-- KONTEN UTAMA -->
+  <main id="app-main" class="min-h-screen"></main>
+
+  <!-- FOOTER 4 KOLOM BERSIH -->
+  <footer class="bg-white border-t border-[#E5ECEB] text-[#46545D]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <img src="assets/icons/lambang-balikpapan.png" alt="Lambang Kota Balikpapan" class="h-10 w-auto object-contain" />
+            <div class="h-7 w-px bg-[#E5ECEB]"></div>
+            <img src="assets/icons/balikpapan-nyaman.webp" alt="Balikpapan Nyaman" class="h-7 w-auto object-contain" />
+          </div>
+          <div>
+            <p class="font-display text-base font-extrabold tracking-[-0.01em] uppercase text-[#16262E] leading-none">TeritipLoka</p>
+            <p class="text-xs font-medium text-[#0E7C6B] mt-1">Kelurahan Teritip, Kecamatan Balikpapan Timur</p>
+          </div>
+          <p class="text-xs text-[#6B7B84] leading-relaxed">
+            Jl. Mulawarman No. 1 RT. 29, Kelurahan Teritip, Kecamatan Balikpapan Timur, Kota Balikpapan, Kalimantan Timur 76118.
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <a href="https://www.instagram.com/kelurahan_teritip/" target="_blank" rel="noopener noreferrer" aria-label="Instagram Kelurahan Teritip" class="px-3 py-1.5 rounded-md bg-[#F1F5F5] hover:bg-[#0E7C6B] hover:text-white text-[#16262E] text-xs font-medium transition-colors">Instagram</a>
+            <a href="https://www.facebook.com/kelurahanteritip" target="_blank" rel="noopener noreferrer" aria-label="Facebook Kelurahan Teritip" class="px-3 py-1.5 rounded-md bg-[#F1F5F5] hover:bg-[#0E7C6B] hover:text-white text-[#16262E] text-xs font-medium transition-colors">Facebook</a>
+            <a href="https://www.youtube.com/@kelurahanTeritip-f5q" target="_blank" rel="noopener noreferrer" aria-label="YouTube Kelurahan Teritip" class="px-3 py-1.5 rounded-md bg-[#F1F5F5] hover:bg-[#0E7C6B] hover:text-white text-[#16262E] text-xs font-medium transition-colors">YouTube</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3">
+          <h2 class="font-display text-xs font-bold text-[#16262E]">Navigasi</h2>
+          <ul class="space-y-2.5 text-xs text-[#46545D]">
+            <li><button type="button" onclick="TeritipNav.navigate('#beranda')" class="hover:text-[#0E7C6B] transition-colors">Beranda</button></li>
+            <li><button type="button" onclick="TeritipNav.navigate('#profil/sekilas')" class="hover:text-[#0E7C6B] transition-colors">Profil Kelurahan</button></li>
+            <li><button type="button" onclick="TeritipNav.navigate('#destinasi')" class="hover:text-[#0E7C6B] transition-colors">Destinasi Wisata</button></li>
+            <li><button type="button" onclick="TeritipNav.navigate('#pustaka/ebook')" class="hover:text-[#0E7C6B] transition-colors">Pustaka Digital</button></li>
+            <li><button type="button" onclick="TeritipNav.navigate('#kesan')" class="hover:text-[#0E7C6B] transition-colors">Kesan Pengunjung</button></li>
+            <li><button type="button" onclick="TeritipNav.navigate('#tiket')" class="hover:text-[#0E7C6B] transition-colors">Tiket Saya</button></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h2 class="font-display text-xs font-bold text-[#16262E]">Informasi &amp; Kontak</h2>
+          <ul class="space-y-2.5 text-xs text-[#46545D]">
+            <li>Email: <a href="mailto:kelurahanteritip01@gmail.com" class="font-medium text-[#16262E] hover:text-[#0E7C6B] underline underline-offset-2">kelurahanteritip01@gmail.com</a></li>
+            <li>Portal Kelurahan: <a href="https://teritip.balikpapan.go.id/" target="_blank" rel="noopener noreferrer" class="font-medium text-[#0E7C6B] hover:underline underline-offset-2">teritip.balikpapan.go.id ↗</a></li>
+            <li>Guide Book: <a href="https://anyflip.com/yelik/mxuf/" target="_blank" rel="noopener noreferrer" class="font-medium text-[#0E7C6B] hover:underline underline-offset-2">E-Book Kelurahan Teritip ↗</a></li>
+          </ul>
+          <div class="pt-2">
+            <button
+              type="button"
+              onclick="TeritipApp.openModal('proto-modal')"
+              class="text-xs font-medium text-[#6B7B84] hover:text-[#16262E] underline underline-offset-4 transition-colors"
+            >
+              Tentang Prototipe &amp; Reset Data
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h2 class="font-display text-xs font-bold text-[#16262E]">Peta Wilayah</h2>
+          <div class="rounded-lg overflow-hidden border border-[#E5ECEB] h-36 bg-[#F1F5F5]">
+            <iframe
+              title="Peta Mini Kelurahan Teritip"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d127646.34788657817!2d116.83224001050318!3d-1.1965086158297966!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2df14de28232bfb7%3A0x57d2b648ffebd987!2sTeritip%2C%20Kec.%20Balikpapan%20Tim.%2C%20Kota%20Balikpapan%2C%20Kalimantan%20Timur!5e0!3m2!1sid!2sid!4v1721222299045!5m2!1sid!2sid"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-6 border-t border-[#E5ECEB] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#64748B]">
+        <p>
+          TeritipLoka — Prototipe Akademik Mata Kuliah Komputer &amp; Masyarakat · Kelurahan Teritip, Balikpapan Timur.
+        </p>
+        <button
+          type="button"
+          onclick="window.scrollTo({top:0,behavior:'smooth'})"
+          class="inline-flex items-center gap-1.5 font-semibold text-[#16262E] hover:text-[#0E7C6B]"
+        >
+          <span>Kembali ke atas</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Tombol Back-to-Top -->
+  <button
+    type="button"
+    id="back-to-top"
+    onclick="window.scrollTo({top:0,behavior:'smooth'})"
+    aria-label="Kembali ke atas halaman"
+    class="back-to-top-btn w-10 h-10 rounded-full bg-[#16262E] hover:bg-[#0E7C6B] text-white shadow-lg flex items-center justify-center"
+  >
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+  </button>
+
+  <div id="toast-container" class="fixed top-20 right-4 z-[110] flex flex-col gap-2 max-w-sm pointer-events-none" aria-live="polite"></div>
+
+  <!-- MODALS GLOBAL -->
+  <div id="lightbox-modal" class="app-modal hidden fixed inset-0 z-[100] bg-[#0B171D]/95 backdrop-blur-md items-center justify-center p-4" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Lightbox Galeri Foto" onclick="if(event.target===this) TeritipApp.closeModal('lightbox-modal')">
+    <button type="button" onclick="TeritipApp.closeModal('lightbox-modal')" aria-label="Tutup lightbox" class="fixed top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <button type="button" onclick="TeritipApp.shiftLightbox(-1)" aria-label="Foto sebelumnya" class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <button type="button" onclick="TeritipApp.shiftLightbox(1)" aria-label="Foto berikutnya" class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="max-w-4xl w-full text-center">
+      <img id="lightbox-img" src="" alt="" class="max-h-[72vh] mx-auto rounded-lg shadow-2xl object-contain" />
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-left text-white px-2">
+        <div>
+          <p class="text-[11px] font-medium text-white/60" id="lightbox-counter"></p>
+          <h3 id="lightbox-title" class="font-display text-xl font-bold"></h3>
+          <p id="lightbox-caption" class="text-xs text-white/75 mt-0.5"></p>
+        </div>
+        <div id="lightbox-action" class="shrink-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="video-modal" class="app-modal hidden fixed inset-0 z-[100] bg-[#0B171D]/90 backdrop-blur-sm items-center justify-center p-4" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Pemutar Video Dokumentasi" onclick="if(event.target===this) TeritipApp.closeModal('video-modal')">
+    <div class="bg-white rounded-xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-[#E5ECEB] flex items-center justify-between gap-3">
+        <h3 id="video-modal-title" class="text-sm sm:text-base font-bold text-[#16262E] truncate">Video Dokumentasi</h3>
+        <button type="button" onclick="TeritipApp.closeModal('video-modal')" aria-label="Tutup pemutar video" class="w-8 h-8 rounded-md bg-[#F1F5F5] hover:bg-[#E5ECEB] text-[#182226] flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="video-modal-frame" class="aspect-video bg-black"></div>
+      <div class="px-5 py-3.5 bg-[#F7F9F9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+        <span id="video-modal-note">Tersedia versi lengkap di kanal YouTube resmi.</span>
+        <a id="video-modal-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-md bg-[#16262E] hover:bg-[#0E7C6B] text-white font-semibold transition-colors">Buka di YouTube ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="article-modal" class="app-modal hidden fixed inset-0 z-[100] bg-[#0B171D]/80 backdrop-blur-sm items-center justify-center p-4" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Detail Artikel Pustaka" onclick="if(event.target===this) TeritipApp.closeModal('article-modal')">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b border-[#E5ECEB] flex items-start justify-between gap-3">
+        <div>
+          <p id="article-modal-meta" class="text-xs font-semibold text-[#0E7C6B]"></p>
+          <h3 id="article-modal-title" class="mt-1 font-display text-xl sm:text-2xl font-bold text-[#16262E] leading-snug"></h3>
+        </div>
+        <button type="button" onclick="TeritipApp.closeModal('article-modal')" aria-label="Tutup artikel" class="w-8 h-8 rounded-md bg-[#F1F5F5] hover:bg-[#E5ECEB] text-[#182226] flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="article-modal-body" class="p-6 overflow-y-auto flex-1"></div>
+      <div class="px-6 py-4 border-t border-[#E5ECEB] bg-[#F7F9F9] flex items-center justify-between gap-3">
+        <a id="article-modal-source" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-[#16262E] hover:bg-[#0E7C6B] text-white text-xs font-semibold transition-colors">
+          Baca Selengkapnya ↗
+        </a>
+        <button type="button" onclick="TeritipApp.closeModal('article-modal')" class="px-4 py-2 rounded-lg border border-[#D5E0DF] text-xs font-semibold text-[#334155] hover:bg-white">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="eticket-modal" class="app-modal hidden fixed inset-0 z-[100] bg-[#0B171D]/80 backdrop-blur-sm items-center justify-center p-4" aria-hidden="true" role="dialog" aria-modal="true" aria-label="E-Ticket Simulasi TeritipLoka" onclick="if(event.target===this) TeritipApp.closeModal('eticket-modal')">
+    <div id="printable-ticket-area" class="bg-white rounded-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b border-[#E5ECEB] flex items-center justify-between gap-3">
+        <div>
+          <span id="eticket-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#0E7C6B] text-xs font-semibold"></span>
+          <h3 id="eticket-title" class="mt-1 font-display text-xl font-bold text-[#16262E]"></h3>
+        </div>
+        <button type="button" onclick="TeritipApp.closeModal('eticket-modal')" aria-label="Tutup E-Ticket" class="no-print w-8 h-8 rounded-md bg-[#F1F5F5] hover:bg-[#E5ECEB] text-[#182226] flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="eticket-body" class="p-6 overflow-y-auto flex-1"></div>
+      <div class="no-print px-6 py-4 border-t border-[#E5ECEB] bg-[#F7F9F9] flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-lg bg-[#0E7C6B] hover:bg-[#0A6254] text-white text-xs font-semibold transition-colors">
+          Cetak E-Ticket
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="eticket-go-list" onclick="TeritipApp.closeModal('eticket-modal'); TeritipNav.navigate('#tiket')" class="px-4 py-2.5 rounded-lg bg-[#16262E] hover:bg-[#0E7C6B] text-white text-xs font-semibold transition-colors">
+            Ke Tiket Saya
+          </button>
+          <button type="button" onclick="TeritipApp.closeModal('eticket-modal')" class="px-4 py-2.5 rounded-lg border border-[#D5E0DF] text-xs font-semibold text-[#334155] hover:bg-white">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cancel-modal" class="app-modal hidden fixed inset-0 z-[100] bg-[#0B171D]/75 backdrop-blur-sm items-center justify-center p-4" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Konfirmasi Pembatalan Tiket" onclick="if(event.target===this) TeritipApp.closeModal('cancel-modal')">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="font-display text-xl font-bold text-[#16262E]">Batalkan Reservasi?</h3>
+      <p id="cancel-modal-desc" class="mt-2 text-sm text-[#475569] leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="TeritipApp.closeModal('cancel-modal')" class="px-4 py-2.5 rounded-lg border border-[#D5E0DF] text-xs font-semibold text-[#334155] hover:bg-[#F7F9F9]">
+          Kembali
+        </button>
+        <button type="button" onclick="TeritipBooking.confirmCancel()" class="px-4 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors">
+          Ya, Batalkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="proto-modal" class="app-modal hidden fixed inset-0 z-[100] bg-[#0B171D]/75 backdrop-blur-sm items-center justify-center p-4" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Informasi Prototipe Akademik" onclick="if(event.target===this) TeritipApp.closeModal('proto-modal')">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-[#0E7C6B]">Informasi Prototipe</span>
+          <h3 class="mt-1 font-display text-2xl font-bold text-[#16262E]">Tentang TeritipLoka</h3>
+        </div>
+        <button type="button" onclick="TeritipApp.closeModal('proto-modal')" aria-label="Tutup modal informasi" class="w-8 h-8 rounded-md bg-[#F1F5F5] hover:bg-[#E5ECEB] text-[#182226] flex items-center justify-center">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-[#475569] leading-relaxed">
+        <p><strong>TeritipLoka</strong> merupakan prototipe tugas akhir mata kuliah <em>Komputer dan Masyarakat</em> untuk memperkenalkan potensi pariwisata Kelurahan Teritip, Balikpapan Timur.</p>
+        <p>Data reservasi e-ticket QR dan ulasan tersimpan secara lokal di browser (LocalStorage) tanpa transaksi pembayaran nyata dan tanpa mengumpulkan NIK atau alamat rumah.</p>
+      </div>
+      <div class="pt-3 border-t border-[#E5ECEB] flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" onclick="TeritipApp.resetAllPrototypeData()" class="px-4 py-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors">
+          Reset Data LocalStorage
+        </button>
+        <button type="button" onclick="TeritipApp.closeModal('proto-modal')" class="px-5 py-2.5 rounded-lg bg-[#16262E] text-white text-xs font-semibold hover:bg-[#0E7C6B] transition-colors">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts Modular -->
+  <script src="js/qrcode.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/hero-slider.js"></script>
+  <script src="js/reviews.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/destinations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

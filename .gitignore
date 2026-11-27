@@ -1,0 +1,8 @@
+# Video sumber mentah (> 100 MB batas maksimal GitHub); klip web MP4 hasil potong tetap disertakan
+assets/videos/VIDEO PROFILE KELURAHAN TERITIP*.mp4
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
