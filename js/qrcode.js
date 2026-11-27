@@ -1,5 +1,5 @@
 /**
- * TeritipLoka — ISO/IEC 18004 Standard QR Code Generator (Pure Vanilla JS)
+ * Wonderful Teritip — ISO/IEC 18004 Standard QR Code Generator (Pure Vanilla JS)
  * Generates genuinely scannable QR Codes (Byte mode, ECC Level M, Auto Version 1-6)
  * without external CDN dependencies or fake random patterns.
  */
@@ -248,7 +248,7 @@
   }
 
   function createMatrix(text) {
-    const bytes = utf8Bytes(String(text || 'TERITIPLOKA'));
+    const bytes = utf8Bytes(String(text || 'WONDERFUL-TERITIP'));
     const version = chooseVersion(bytes.length);
     const size = version * 4 + 17;
     const codewords = buildCodewords(bytes, version);

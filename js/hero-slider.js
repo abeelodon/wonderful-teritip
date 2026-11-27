@@ -1,5 +1,5 @@
 /**
- * TeritipLoka v2 — Cinematic Fullscreen Video Hero Slider (Punjulharjo VR-Like Panning Edition)
+ * Wonderful Teritip — Cinematic Fullscreen Video Hero Slider (Punjulharjo VR-Like Panning Edition)
  *
  * Fitur:
  * - Bersih tanpa tombol CTA yang menutupi video (hanya WONDERFUL TERITIP + subjudul + navigasi slide bawah)

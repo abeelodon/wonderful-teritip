@@ -1,4 +1,4 @@
-# Sumber Data, Aset Visual, Video & Pemisahan Simulasi — TeritipLoka v2
+# Sumber Data, Aset Visual, Video & Pemisahan Simulasi — Wonderful Teritip
 
 Dokumen ini mencatat seluruh referensi desain, data resmi yang diverifikasi langsung dari portal Kelurahan Teritip, atribusi gambar dan video, serta batas tegas antara informasi terverifikasi dan data simulasi prototipe akademik.
 
@@ -66,9 +66,9 @@ Seluruh ID video diambil langsung dari embed dan tautan pada `teritip.balikpapan
 
 | File / URL | Destinasi / Penggunaan | Sumber / Keterangan |
 |---|---|---|
-| `assets/images/kolam-renang-teritip-user.jpg` | Kolam Renang Teritip & Potret Teritip | Foto yang diberikan pengguna pada prototipe baseline (`teritiploka_prototipe_foto_user_carousel_interaktif.html`), diekstrak dari Base64 JPEG (571 KB) menjadi aset lokal tanpa penurunan kualitas. |
+| `assets/images/kolam-renang-teritip-user.jpg` | Kolam Renang Teritip & Potret Teritip | Foto dari pengguna pada prototipe awal, diekstrak dari Base64 JPEG (571 KB) menjadi aset lokal tanpa penurunan kualitas. |
 | `assets/images/fallback-coastal.svg` | Fallback global lokal | Ilustrasi vektor SVG lokal buatan proyek untuk mencegah gambar rusak saat offline. |
-| `assets/icons/brand-mark.svg` | Logo TeritipLoka | Ikon vektor SVG orisinal TeritipLoka (kompas & ombak pesisir). |
+| `assets/icons/brand-mark.svg` | Logo Wonderful Teritip | Ikon vektor SVG orisinal Wonderful Teritip (kompas & ombak pesisir). |
 | Foto Pantai Tanjung Bayur | `asset-2.tstatic.net` & `image.idntimes.com` | Dipertahankan dari baseline prototipe (kredit: Balikpapan TV / Villa Lembayung & IDN Times). |
 | Foto Pantai Mangrove Pendopo | `ruangcerita.blog` & `image.idntimes.com` | Dipertahankan dari baseline prototipe (kredit: Ruang Cerita & IDN Times). |
 | Foto Pasar Tumpah Pringgondani | `asset.mediaindonesia.com` & `cdn.idntimes.com` | Dipertahankan dari baseline prototipe (kredit: Media Indonesia & IDN Times). |

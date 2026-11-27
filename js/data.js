@@ -1,5 +1,5 @@
 /**
- * TeritipLoka v2 — Dataset Pariwisata & Profil Kelurahan Teritip
+ * Wonderful Teritip — Dataset Pariwisata & Profil Kelurahan Teritip
  * Menggunakan foto HD lokal bersih (diekstrak dari video profil Teritip + foto pengguna)
  * dan data wilayah resmi dari portal Kelurahan Teritip (teritip.balikpapan.go.id).
  */
@@ -1216,7 +1216,7 @@ window.TERITIP_DATA = (function () {
         title: 'Pantai Tanjung Bayur: Sinergi Wisata Pesisir, Camping, dan Edukasi Rumput Laut',
         category: 'Pariwisata',
         date: 'Sorotan Destinasi',
-        author: 'Redaksi TeritipLoka',
+        author: 'Redaksi Wonderful Teritip',
         image: 'assets/images/tanjung-bayur-aerial.jpg',
         fallback: FALLBACK_IMG,
         excerpt:
@@ -1233,7 +1233,7 @@ window.TERITIP_DATA = (function () {
         title: 'Pasar Tumpah Pringgondani: Uniknya Transaksi Uang Kayu di Tengah Alam Teritip',
         category: 'Ekonomi Kreatif',
         date: 'Budaya & Kuliner',
-        author: 'Redaksi TeritipLoka',
+        author: 'Redaksi Wonderful Teritip',
         image: 'https://asset.mediaindonesia.com/news/2024/02/731c72d6a10d0b7955fd0d3b7e700edb.jpg',
         fallback: 'assets/images/umkm-teritip-masak.jpg',
         excerpt:
@@ -1250,7 +1250,7 @@ window.TERITIP_DATA = (function () {
         title: 'Konservasi Bakau & Edukasi Pesisir di Pantai Mangrove Pendopo',
         category: 'Konservasi',
         date: 'Ekowisata',
-        author: 'Redaksi TeritipLoka',
+        author: 'Redaksi Wonderful Teritip',
         image: 'assets/images/mangrove-pendopo-aerial.jpg',
         fallback: FALLBACK_IMG,
         excerpt:
@@ -1267,7 +1267,7 @@ window.TERITIP_DATA = (function () {
         title: 'Mengenal Sentra Industri Kecil & Tambak Soka sebagai Motor Ekonomi Teritip',
         category: 'Ekonomi Kreatif',
         date: 'UMKM Lokal',
-        author: 'Redaksi TeritipLoka',
+        author: 'Redaksi Wonderful Teritip',
         image: 'assets/images/sik-teritip-aerial.jpg',
         fallback: FALLBACK_IMG,
         excerpt:
@@ -1302,7 +1302,7 @@ window.TERITIP_DATA = (function () {
       total: 75000,
       visitorName: 'Aulia Rahman',
       phone: '0812-0000-8412',
-      email: 'aulia@teritiploka.id',
+      email: 'aulia@wonderful-teritip.example',
       bookingMode: 'simulation',
       status: 'Terkonfirmasi',
       createdAt: '20 Nov 2026',

@@ -1,5 +1,5 @@
 /**
- * TeritipLoka v2 — Hash Router, Navbar Adaptive Behavior, Accessible Dropdowns & Mobile Drawer
+ * Wonderful Teritip — Hash Router, Navbar Adaptive Behavior, Accessible Dropdowns & Mobile Drawer
  */
 window.TeritipNav = (function () {
   'use strict';

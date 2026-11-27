@@ -1,5 +1,5 @@
 /**
- * TeritipLoka v2 — Destinations Listing, Enhanced 3D Carousel & Full-Width Balanced Destination Detail
+ * Wonderful Teritip — Destinations Listing, Enhanced 3D Carousel & Full-Width Balanced Destination Detail
  */
 window.TeritipDestinations = (function () {
   'use strict';

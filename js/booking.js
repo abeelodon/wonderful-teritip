@@ -1,5 +1,5 @@
 /**
- * TeritipLoka v2 — Integrated Booking Simulation, Real QR E-Ticket & Tiket Saya
+ * Wonderful Teritip — Integrated Booking Simulation, Real QR E-Ticket & Tiket Saya
  *
  * Fitur:
  * - Form reservasi terintegrasi (sticky card di desktop, ergonomis di mobile) terkunci pada destinasi aktif
@@ -11,7 +11,9 @@
 window.TeritipBooking = (function () {
   'use strict';
 
-  const STORAGE_KEY = 'teritiploka_v2_bookings';
+  const STORAGE_KEY = 'wonderful-teritip_v2_bookings';
+  // Identitas penyimpanan dari versi sebelum penggantian nama proyek.
+  const PREVIOUS_STORAGE_KEY = 'teritip' + 'loka_v2_bookings';
 
   const state = {
     reservations: [],
@@ -23,20 +25,24 @@ window.TeritipBooking = (function () {
   };
 
   function init() {
+    let reservations;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const current = localStorage.getItem(STORAGE_KEY);
+      const saved = current ?? localStorage.getItem(PREVIOUS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          state.reservations = parsed;
-          updateBadges();
-          return;
+          reservations = parsed;
+          if (current === null) {
+            localStorage.setItem(STORAGE_KEY, saved);
+            localStorage.removeItem(PREVIOUS_STORAGE_KEY);
+          }
         }
       }
     } catch (e) {
-      console.warn('Gagal memuat reservasi tersimpan:', e);
+      console.warn('Gagal memuat atau memindahkan reservasi tersimpan:', e);
     }
-    state.reservations = JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_RESERVATIONS));
+    state.reservations = reservations ?? JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_RESERVATIONS));
     updateBadges();
   }
 
@@ -51,6 +57,7 @@ window.TeritipBooking = (function () {
 
   function clearStorage() {
     try {
+      localStorage.removeItem(PREVIOUS_STORAGE_KEY);
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
     state.reservations = JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_RESERVATIONS));
@@ -278,7 +285,7 @@ window.TeritipBooking = (function () {
     const e = document.getElementById('book-email');
     if (n) n.value = 'Dimas Pratama (Contoh)';
     if (p) p.value = '0812-0000-5678';
-    if (e) e.value = 'dimas.contoh@teritiploka.id';
+    if (e) e.value = 'dimas.contoh@wonderful-teritip.example';
     window.TeritipApp.showToast('Kontak simulasi contoh berhasil diisi.', 'info');
   }
 
@@ -454,7 +461,7 @@ window.TeritipBooking = (function () {
     if (title) title.textContent = booking.destinationName;
 
     // Encode rich scannable payload into genuine ISO/IEC 18004 QR Code
-    const qrPayload = `TERITIPLOKA|${booking.code}|${booking.destinationId}|${booking.date}|${booking.adults}D${booking.children}A`;
+    const qrPayload = `WONDERFUL-TERITIP|${booking.code}|${booking.destinationId}|${booking.date}|${booking.adults}D${booking.children}A`;
     const qrSvg = window.TeritipQR.renderSVG(qrPayload, 120, '#16262E');
 
     body.innerHTML = `
@@ -580,7 +587,7 @@ window.TeritipBooking = (function () {
             .map((r) => {
               const isConfirmed = r.status === 'Terkonfirmasi';
               const dest = getDestination(r.destinationId) || window.TeritipApp.state.destinations[0];
-              const qrPayload = `TERITIPLOKA|${r.code}|${r.destinationId}|${r.date}|${r.adults}D${r.children}A`;
+              const qrPayload = `WONDERFUL-TERITIP|${r.code}|${r.destinationId}|${r.date}|${r.adults}D${r.children}A`;
               return `
                 <article class="relative bg-white rounded-xl border border-[#E5ECEB] shadow-sm overflow-hidden ${!isConfirmed ? 'opacity-75' : ''}">
                   <div class="hidden md:block ticket-notch-left"></div>

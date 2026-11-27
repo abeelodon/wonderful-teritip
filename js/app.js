@@ -1,5 +1,5 @@
 /**
- * TeritipLoka v2 — Main Application Controller
+ * Wonderful Teritip — Main Application Controller
  * Mengoordinasikan Beranda, Profil (visual & animasi), Destinasi, Pustaka (bergambar penuh),
  * Kesan, Tiket Saya, serta modal Video lokal/YouTube, Lightbox, Artikel, & Scroll Reveal.
  */
@@ -1311,36 +1311,36 @@ window.TeritipApp = (function () {
     }
 
     if (page === 'beranda') {
-      document.title = 'TeritipLoka — Wonderful Teritip | Pariwisata Kelurahan Teritip';
+      document.title = 'Wonderful Teritip | Pariwisata Kelurahan Teritip';
       main.innerHTML = renderHomePage();
       window.TeritipHero.mount();
       window.TeritipDestinations.renderCarouselCards();
       window.TeritipDestinations.bindHomeCarouselInteractions();
     } else if (page === 'profil') {
-      document.title = 'Profil Kelurahan Teritip — TeritipLoka';
+      document.title = 'Profil Kelurahan Teritip — Wonderful Teritip';
       if (options.prevPage !== 'profil' || !document.getElementById('profil-sekilas')) {
         main.innerHTML = renderProfilPage();
       }
     } else if (page === 'destinasi') {
       if (param) {
         const dest = state.destinations.find((d) => d.slug === param || d.id === param) || state.destinations[0];
-        document.title = `${dest.name} — TeritipLoka`;
+        document.title = `${dest.name} — Wonderful Teritip`;
         window.TeritipDestinations.renderDetail(dest.slug, { keepScroll: !!options.preserveScroll });
         return;
       } else {
-        document.title = 'Destinasi Wisata — TeritipLoka';
+        document.title = 'Destinasi Wisata — Wonderful Teritip';
         main.innerHTML = window.TeritipDestinations.renderListingPage();
         window.TeritipDestinations.applyListingFilters();
       }
     } else if (page === 'pustaka') {
-      document.title = 'Pustaka Digital — TeritipLoka';
+      document.title = 'Pustaka Digital — Wonderful Teritip';
       main.innerHTML = renderPustakaPage(param);
       renderPustakaGrid();
     } else if (page === 'kesan') {
-      document.title = 'Kesan Pengunjung — TeritipLoka';
+      document.title = 'Kesan Pengunjung — Wonderful Teritip';
       main.innerHTML = window.TeritipReviews.renderKesanPage();
     } else if (page === 'tiket') {
-      document.title = 'Tiket Saya — TeritipLoka';
+      document.title = 'Tiket Saya — Wonderful Teritip';
       main.innerHTML = window.TeritipBooking.renderTicketsPage();
     }
 

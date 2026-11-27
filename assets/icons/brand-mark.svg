@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
-    <linearGradient id="tl-grad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+    <linearGradient id="brand-gradient" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0F766E"/>
       <stop offset="100%" stop-color="#0D355E"/>
     </linearGradient>
   </defs>
-  <rect width="48" height="48" rx="14" fill="url(#tl-grad)"/>
+  <rect width="48" height="48" rx="14" fill="url(#brand-gradient)"/>
   <circle cx="24" cy="21" r="11" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
   <polygon points="30.5 14.5 26.5 23.5 17.5 27.5 21.5 18.5 30.5 14.5" fill="#FAB831"/>
   <circle cx="24" cy="21" r="2.2" fill="#0D355E"/>

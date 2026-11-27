@@ -1,11 +1,13 @@
 /**
- * TeritipLoka v2 — Synchronized Review & Natural Visitor Stories Engine
- * Satu dataset LocalStorage (`teritiploka_v2_reviews`) tersinkronisasi antara Detail Destinasi & Halaman Kesan.
+ * Wonderful Teritip — Synchronized Review & Natural Visitor Stories Engine
+ * Satu dataset LocalStorage tersinkronisasi antara Detail Destinasi & Halaman Kesan.
  */
 window.TeritipReviews = (function () {
   'use strict';
 
-  const STORAGE_KEY = 'teritiploka_v2_reviews';
+  const STORAGE_KEY = 'wonderful-teritip_v2_reviews';
+  // Identitas penyimpanan dari versi sebelum penggantian nama proyek.
+  const PREVIOUS_STORAGE_KEY = 'teritip' + 'loka_v2_reviews';
 
   const formState = {
     detailRating: 5,
@@ -25,12 +27,18 @@ window.TeritipReviews = (function () {
 
   function loadIntoDestinations(destinations) {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const current = localStorage.getItem(STORAGE_KEY);
+      const saved = current ?? localStorage.getItem(PREVIOUS_STORAGE_KEY);
       if (!saved) return;
       const map = JSON.parse(saved);
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       destinations.forEach((d) => {
         if (Array.isArray(map[d.id])) d.reviews = map[d.id];
       });
+      if (current === null) {
+        localStorage.setItem(STORAGE_KEY, saved);
+        localStorage.removeItem(PREVIOUS_STORAGE_KEY);
+      }
     } catch (e) {}
   }
 
@@ -44,6 +52,7 @@ window.TeritipReviews = (function () {
 
   function clearStorage() {
     try {
+      localStorage.removeItem(PREVIOUS_STORAGE_KEY);
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
   }

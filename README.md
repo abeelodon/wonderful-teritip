@@ -1,22 +1,23 @@
-# TeritipLoka v2 — Wonderful Teritip
+# Wonderful Teritip
 
 Prototipe interaktif *high-fidelity* website pariwisata **Kelurahan Teritip, Kecamatan Balikpapan Timur, Kota Balikpapan** (Tugas Akhir Mata Kuliah **Komputer dan Masyarakat**).
 
-File prototipe baseline (`../teritiploka_prototipe_foto_user_carousel_interaktif.html`) dipertahankan utuh tanpa perubahan. Seluruh pengembangan baru berada pada folder `teritiploka-v2/` dengan arsitektur modular *frontend-only* (HTML5, CSS3, Vanilla JavaScript, Tailwind CSS CDN, SVG, dan LocalStorage).
+Website statis ini menggunakan HTML, CSS, JavaScript, dan Tailwind CSS via CDN. Reservasi simulasi dan ulasan tersimpan di browser melalui LocalStorage. Lihat [SOURCES.md](SOURCES.md) untuk sumber data dan atribusi aset.
 
 ## Struktur Folder
 
 ```text
-teritiploka-v2/
+wonderful-teritip/
 ├── index.html
 ├── assets/
 │   ├── icons/
 │   │   └── brand-mark.svg
 │   ├── images/
-│   │   ├── kolam-renang-teritip-user.jpg   # Foto pengguna diekstrak dari Base64 baseline
+│   │   ├── kolam-renang-teritip-user.jpg   # Foto kolam renang dari prototipe awal
 │   │   └── fallback-coastal.svg            # Fallback lokal apabila gambar eksternal gagal dimuat
 │   └── videos/
-│       └── README.txt                      # Catatan embed YouTube resmi
+│       ├── hero-teritip.mp4                 # Salah satu video hero lokal
+│       └── README.txt                      # Catatan sumber video lokal
 ├── css/
 │   └── style.css
 ├── js/
@@ -43,9 +44,9 @@ teritiploka-v2/
 
 ## Cara Menjalankan Prototipe
 
-### Opsi 1 — Local Static Server (Direkomendasikan agar YouTube Embed & Routing berjalan optimal)
+### Opsi 1 — Server lokal
 
-Jalankan salah satu perintah berikut dari folder `teritiploka-v2/`:
+Jalankan perintah berikut dari folder `wonderful-teritip/`.
 
 ```powershell
 # Menggunakan Python 3
@@ -54,6 +55,6 @@ python -m http.server 8080
 
 Kemudian buka browser ke `http://localhost:8080/`.
 
-### Opsi 2 — Langsung Membuka `index.html`
+### Opsi 2 — Buka `index.html` langsung
 
-Buka file `teritiploka-v2/index.html` langsung melalui browser modern (Chrome, Edge, Firefox). Catatan: beberapa browser/kebijakan origin YouTube dapat membatasi pemutaran iframe pada protokol `file://`, namun poster fallback dan tombol **Tonton Video Asli** tetap berfungsi penuh.
+Buka `index.html` di browser. Jika sematan YouTube dibatasi saat dibuka lewat `file://`, gunakan tombol **Tonton Video Asli** atau jalankan server lokal.
