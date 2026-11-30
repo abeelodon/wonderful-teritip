@@ -1381,19 +1381,33 @@ window.TeritipApp = (function () {
     }
   }
 
-  function resetAllPrototypeData() {
-    window.TeritipReviews.clearStorage();
-    window.TeritipBooking.clearStorage();
-    state.destinations = JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_DESTINATIONS));
+  async function resetAllPrototypeData() {
     closeModal('proto-modal');
+    state.destinations = JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_DESTINATIONS));
+    await Promise.allSettled([
+      window.TeritipBooking.refresh(),
+      window.TeritipReviews.loadFromServer({ force: true }),
+    ]);
     window.TeritipNav.handleRouteChange({ preserveScroll: false });
-    showToast('Seluruh data ulasan & tiket telah dikembalikan ke awal.', 'info');
+    showToast('Data terbaru berhasil dimuat ulang dari server.', 'info');
   }
 
-  function init() {
+  async function init() {
     state.destinations = JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_DESTINATIONS));
-    window.TeritipReviews.loadIntoDestinations(state.destinations);
-    window.TeritipBooking.init();
+
+    const apiReady = await window.TeritipAPI.init();
+    if (!apiReady) {
+      showToast(
+        'Backend tidak aktif. Halaman tetap dapat dibaca, tetapi booking dan ulasan dinonaktifkan.',
+        'error'
+      );
+    }
+
+    await Promise.allSettled([
+      window.TeritipBooking.init(),
+      window.TeritipReviews.loadFromServer(),
+    ]);
+
     window.TeritipNav.bindEvents();
 
     document.addEventListener('keydown', (e) => {
