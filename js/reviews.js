@@ -1,13 +1,9 @@
 /**
  * Wonderful Teritip — Synchronized Review & Natural Visitor Stories Engine
- * Satu dataset LocalStorage tersinkronisasi antara Detail Destinasi & Halaman Kesan.
+ * Ulasan kiriman pengunjung disimpan di server; ulasan contoh tetap di data.js.
  */
 window.TeritipReviews = (function () {
   'use strict';
-
-  const STORAGE_KEY = 'wonderful-teritip_v2_reviews';
-  // Identitas penyimpanan dari versi sebelum penggantian nama proyek.
-  const PREVIOUS_STORAGE_KEY = 'teritip' + 'loka_v2_reviews';
 
   const formState = {
     detailRating: 5,
@@ -21,40 +17,36 @@ window.TeritipReviews = (function () {
     kesanCleanliness: 5,
   };
 
+  let serverLoaded = false;
+
   function getDestinations() {
     return window.TeritipApp.state.destinations;
   }
 
-  function loadIntoDestinations(destinations) {
+  async function loadFromServer(options = {}) {
+    if (serverLoaded && !options.force) return true;
+
     try {
-      const current = localStorage.getItem(STORAGE_KEY);
-      const saved = current ?? localStorage.getItem(PREVIOUS_STORAGE_KEY);
-      if (!saved) return;
-      const map = JSON.parse(saved);
-      if (!map || typeof map !== 'object' || Array.isArray(map)) return;
-      destinations.forEach((d) => {
-        if (Array.isArray(map[d.id])) d.reviews = map[d.id];
+      const data = await window.TeritipAPI.get('/reviews');
+      const list = Array.isArray(data.reviews) ? data.reviews : [];
+      const grouped = new Map();
+      list.forEach((review) => {
+        if (!grouped.has(review.destinationId)) grouped.set(review.destinationId, []);
+        grouped.get(review.destinationId).push(review);
       });
-      if (current === null) {
-        localStorage.setItem(STORAGE_KEY, saved);
-        localStorage.removeItem(PREVIOUS_STORAGE_KEY);
-      }
-    } catch (e) {}
-  }
 
-  function saveAll() {
-    try {
-      const map = {};
-      getDestinations().forEach((d) => (map[d.id] = d.reviews));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-    } catch (e) {}
-  }
+      getDestinations().forEach((dest) => {
+        const samples = (dest.reviews || []).filter((review) => review.isSample);
+        dest.reviews = [...(grouped.get(dest.id) || []), ...samples];
+      });
 
-  function clearStorage() {
-    try {
-      localStorage.removeItem(PREVIOUS_STORAGE_KEY);
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
+      serverLoaded = true;
+      return true;
+    } catch (err) {
+      console.warn('[reviews] Gagal memuat ulasan dari server:', err);
+      serverLoaded = false;
+      return false;
+    }
   }
 
   function getAllReviewsFlat() {
@@ -124,29 +116,22 @@ window.TeritipReviews = (function () {
     };
   }
 
-  function addReview({ destinationId, author, visitType, rating, cleanliness, comment, suggestion }) {
+  async function addReview({ destinationId, author, visitType, rating, cleanliness, comment, suggestion }) {
     const dest = getDestinations().find((d) => d.id === destinationId);
     if (!dest) return null;
 
-    const today = new Date();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const dateLabel = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
-
-    const entry = {
-      id: 'rev-' + Date.now(),
+    const result = await window.TeritipAPI.post('/reviews', {
+      destinationId,
       author: author.trim(),
       visitType: visitType || 'Keluarga',
       rating: Number(rating) || 5,
       cleanliness: Number(cleanliness) || 5,
-      date: dateLabel,
       comment: comment.trim(),
       suggestion: (suggestion || '').trim(),
-      isSample: false,
-      createdTs: Date.now(),
-    };
+    });
 
+    const entry = result.review;
     dest.reviews.unshift(entry);
-    saveAll();
     return entry;
   }
 
@@ -410,7 +395,7 @@ window.TeritipReviews = (function () {
     window.TeritipDestinations.renderDetail(slug, { keepScroll: true });
   }
 
-  function handleDetailSubmit(event, destId) {
+  async function handleDetailSubmit(event, destId) {
     event.preventDefault();
     const author = document.getElementById('det-rev-author')?.value || '';
     const visitType = document.getElementById('det-rev-type')?.value || 'Keluarga';
@@ -422,21 +407,33 @@ window.TeritipReviews = (function () {
       return;
     }
 
-    addReview({
-      destinationId: destId,
-      author,
-      visitType,
-      rating: formState.detailRating,
-      cleanliness: formState.detailCleanliness,
-      comment,
-      suggestion,
-    });
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-    formState.detailRating = 5;
-    formState.detailCleanliness = 5;
-    const dest = getDestinations().find((d) => d.id === destId);
-    if (dest) window.TeritipDestinations.renderDetail(dest.slug, { keepScroll: true });
-    window.TeritipApp.showToast('Terima kasih! Ulasan Anda sudah tersimpan dan tampil di halaman Kesan.');
+    try {
+      await addReview({
+        destinationId: destId,
+        author,
+        visitType,
+        rating: formState.detailRating,
+        cleanliness: formState.detailCleanliness,
+        comment,
+        suggestion,
+      });
+
+      formState.detailRating = 5;
+      formState.detailCleanliness = 5;
+      const dest = getDestinations().find((d) => d.id === destId);
+      if (dest) window.TeritipDestinations.renderDetail(dest.slug, { keepScroll: true });
+      window.TeritipApp.showToast('Terima kasih! Ulasan Anda sudah tersimpan dan tampil di halaman Kesan.');
+    } catch (err) {
+      window.TeritipApp.showToast(
+        window.TeritipAPI.firstErrorMessage(err, 'Gagal menyimpan ulasan.'),
+        'error'
+      );
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   }
 
   /* =========================================================================
@@ -673,7 +670,7 @@ window.TeritipReviews = (function () {
                 Cerita singkat dan saran Anda membantu wisatawan lain merencanakan perjalanan sekaligus menjadi masukan berharga bagi pengembangan pariwisata Kelurahan Teritip.
               </p>
               <p class="text-xs text-[#6B7B84] pt-2">
-                Ulasan tersimpan di browser Anda dan langsung tampil pada halaman detail destinasi terkait.
+                Ulasan tersimpan di server Wonderful Teritip dan langsung tampil pada halaman detail destinasi terkait.
               </p>
             </div>
 
@@ -759,7 +756,7 @@ window.TeritipReviews = (function () {
     window.TeritipApp.renderRoute('kesan', null, { preserveScroll: true });
   }
 
-  function handleKesanSubmit(event) {
+  async function handleKesanSubmit(event) {
     event.preventDefault();
     const destinationId = document.getElementById('kesan-dest-select')?.value;
     const visitType = document.getElementById('kesan-visit-type')?.value || 'Keluarga';
@@ -772,26 +769,36 @@ window.TeritipReviews = (function () {
       return;
     }
 
-    addReview({
-      destinationId,
-      author,
-      visitType,
-      rating: formState.kesanRating,
-      cleanliness: formState.kesanCleanliness,
-      comment,
-      suggestion,
-    });
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-    formState.kesanRating = 5;
-    formState.kesanCleanliness = 5;
-    window.TeritipApp.renderRoute('kesan', null, { preserveScroll: false });
-    window.TeritipApp.showToast('Cerita Anda berhasil dipublikasikan dan tampil di halaman destinasi terkait!');
+    try {
+      await addReview({
+        destinationId,
+        author,
+        visitType,
+        rating: formState.kesanRating,
+        cleanliness: formState.kesanCleanliness,
+        comment,
+        suggestion,
+      });
+
+      formState.kesanRating = 5;
+      formState.kesanCleanliness = 5;
+      window.TeritipApp.renderRoute('kesan', null, { preserveScroll: false });
+      window.TeritipApp.showToast('Cerita Anda berhasil dipublikasikan dan tampil di halaman destinasi terkait!');
+    } catch (err) {
+      window.TeritipApp.showToast(
+        window.TeritipAPI.firstErrorMessage(err, 'Gagal mengirim cerita.'),
+        'error'
+      );
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   }
 
   return {
-    loadIntoDestinations,
-    saveAll,
-    clearStorage,
+    loadFromServer,
     computeDestinationStats,
     computeGlobalStats,
     setPickerValue,

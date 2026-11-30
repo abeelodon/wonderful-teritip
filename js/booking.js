@@ -6,14 +6,10 @@
  * - Perhitungan biaya real-time (weekday/weekend, dewasa, anak, layanan tambahan relevan)
  * - Penandaan tegas untuk destinasi tanpa reservasi tiket resmi terkonfirmasi (mis. Pantai Madani & Pasar Pringgondani)
  * - Generator QR Code standar ISO/IEC 18004 melalui TeritipQR (bukan pola acak palsu)
- * - E-Ticket modal, fitur cetak (@media print), penyimpanan LocalStorage, daftar Tiket Saya & pembatalan
+ * - E-Ticket modal, fitur cetak (@media print), penyimpanan server (SQLite), daftar Tiket Saya & pembatalan
  */
 window.TeritipBooking = (function () {
   'use strict';
-
-  const STORAGE_KEY = 'wonderful-teritip_v2_bookings';
-  // Identitas penyimpanan dari versi sebelum penggantian nama proyek.
-  const PREVIOUS_STORAGE_KEY = 'teritip' + 'loka_v2_bookings';
 
   const state = {
     reservations: [],
@@ -22,46 +18,28 @@ window.TeritipBooking = (function () {
     children: 0,
     ticketFilter: 'all',
     pendingCancelCode: null,
+    loadError: '',
+    loading: false,
   };
 
-  function init() {
-    let reservations;
+  async function init() {
+    state.reservations = [];
+    state.loadError = '';
+    state.loading = true;
     try {
-      const current = localStorage.getItem(STORAGE_KEY);
-      const saved = current ?? localStorage.getItem(PREVIOUS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          reservations = parsed;
-          if (current === null) {
-            localStorage.setItem(STORAGE_KEY, saved);
-            localStorage.removeItem(PREVIOUS_STORAGE_KEY);
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('Gagal memuat atau memindahkan reservasi tersimpan:', e);
+      const data = await window.TeritipAPI.get('/bookings/mine');
+      state.reservations = Array.isArray(data.bookings) ? data.bookings : [];
+    } catch (err) {
+      state.loadError = window.TeritipAPI.firstErrorMessage(err, 'Gagal memuat tiket.');
+      console.warn('[booking] Gagal memuat reservasi:', err);
+    } finally {
+      state.loading = false;
+      updateBadges();
     }
-    state.reservations = reservations ?? JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_RESERVATIONS));
-    updateBadges();
   }
 
-  function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.reservations));
-    } catch (e) {
-      console.warn('Gagal menyimpan reservasi:', e);
-    }
-    updateBadges();
-  }
-
-  function clearStorage() {
-    try {
-      localStorage.removeItem(PREVIOUS_STORAGE_KEY);
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
-    state.reservations = JSON.parse(JSON.stringify(window.TERITIP_DATA.DEFAULT_RESERVATIONS));
-    updateBadges();
+  async function refresh() {
+    return init();
   }
 
   function updateBadges() {
@@ -130,6 +108,14 @@ window.TeritipBooking = (function () {
         <form id="integrated-booking-form" onsubmit="TeritipBooking.handleSubmit(event, '${dest.id}')" class="p-5 space-y-4">
           <input type="hidden" id="book-dest-id" value="${dest.id}" />
           <p class="text-[11px] text-slate-500 leading-relaxed">${esc(dest.bookingNotice)}</p>
+
+          ${
+            window.TeritipAPI && !window.TeritipAPI.available
+              ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                   <strong>Layanan reservasi offline.</strong> Jalankan backend (<code>cd server && npm start</code>) lalu muat ulang halaman untuk menerbitkan e-ticket.
+                 </div>`
+              : ''
+          }
 
           <div id="booking-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
@@ -207,7 +193,7 @@ window.TeritipBooking = (function () {
                          (a) => `
                          <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#F7F9F9] border border-[#E5E7EB] cursor-pointer hover:border-[#0E7C6B] transition-colors">
                            <span class="flex items-center gap-2 text-xs font-medium text-[#374151]">
-                             <input type="checkbox" class="booking-addon-cb rounded border-slate-300 text-[#0E7C6B] focus:ring-teal-600" data-addon-label="${esc(a.label)}" data-addon-price="${a.price}" onchange="TeritipBooking.recalculate('${dest.id}')" />
+                             <input type="checkbox" class="booking-addon-cb rounded border-slate-300 text-[#0E7C6B] focus:ring-teal-600" data-addon-id="${esc(a.id)}" data-addon-label="${esc(a.label)}" data-addon-price="${a.price}" onchange="TeritipBooking.recalculate('${dest.id}')" />
                              <span>${esc(a.label)}</span>
                            </span>
                            <span class="text-xs font-bold text-[#16262E] shrink-0">+${rupiah(a.price)}</span>
@@ -244,14 +230,15 @@ window.TeritipBooking = (function () {
 
           <button
             type="submit"
-            class="w-full py-3.5 px-5 rounded-lg bg-[#0E7C6B] hover:bg-[#0A6254] text-white font-display font-bold text-sm transition-colors flex items-center justify-center gap-2"
+            id="booking-submit-btn"
+            class="w-full py-3.5 px-5 rounded-lg bg-[#0E7C6B] hover:bg-[#0A6254] text-white font-display font-bold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-wait"
           >
-            <span>${isInfoOnly ? 'Buat E-Ticket Rencana Kunjungan' : 'Terbitkan E-Ticket'}</span>
+            <span id="booking-submit-label">${isInfoOnly ? 'Buat E-Ticket Rencana Kunjungan' : 'Terbitkan E-Ticket'}</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
           </button>
 
           <p class="text-[11px] text-[#6B7280] text-center leading-relaxed">
-            Simulasi e-ticket tersimpan di browser Anda tanpa pembayaran daring.
+            Simulasi e-ticket tersimpan di server lokal tanpa pembayaran daring.
           </p>
 
           <button
@@ -370,7 +357,7 @@ window.TeritipBooking = (function () {
     };
   }
 
-  function handleSubmit(event, destId) {
+  async function handleSubmit(event, destId) {
     event.preventDefault();
     const errBox = document.getElementById('booking-error-box');
     if (errBox) errBox.classList.add('hidden');
@@ -390,43 +377,58 @@ window.TeritipBooking = (function () {
       return;
     }
 
-    const rand4 = Math.floor(1000 + Math.random() * 9000);
-    const code = `TRT-2026-${rand4}`;
-    const today = new Date();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    if (!window.TeritipAPI.available) {
+      if (errBox) {
+        errBox.textContent = 'Backend belum aktif. Jalankan server lokal lalu muat ulang halaman.';
+        errBox.classList.remove('hidden');
+      }
+      return;
+    }
 
-    const booking = {
-      code,
-      destinationId: calc.dest.id,
-      destinationSlug: calc.dest.slug,
-      destinationName: calc.dest.name,
-      category: calc.dest.category,
-      date: calc.dateVal,
-      session: calc.sessionVal,
-      adults: calc.adults,
-      children: calc.children,
-      adultRate: calc.adultRate,
-      childRate: calc.childRate,
-      addons: calc.addons,
-      addonTotal: calc.addonTotal,
-      total: calc.total,
-      visitorName: name,
-      phone,
-      email: email || '—',
-      bookingMode: calc.dest.bookingMode,
-      status: 'Terkonfirmasi',
-      createdAt: `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`,
-    };
+    const addonIds = Array.from(document.querySelectorAll('.booking-addon-cb:checked'))
+      .map((cb) => cb.dataset.addonId)
+      .filter(Boolean);
+    const submitBtn = document.getElementById('booking-submit-btn');
+    const submitLabel = document.getElementById('booking-submit-label');
+    const previousLabel = submitLabel ? submitLabel.textContent : '';
 
-    state.reservations.unshift(booking);
-    save();
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitLabel) submitLabel.textContent = 'Memproses...';
 
-    // Uncheck addons
-    document.querySelectorAll('.booking-addon-cb').forEach((cb) => (cb.checked = false));
-    recalculate(destId);
+    try {
+      const result = await window.TeritipAPI.post('/bookings', {
+        destinationId: calc.dest.id,
+        date: calc.dateVal,
+        session: calc.sessionVal,
+        adults: calc.adults,
+        children: calc.children,
+        addonIds,
+        visitorName: name,
+        phone,
+        email,
+      });
 
-    openETicketModal(booking, true);
-    window.TeritipApp.showToast(`E-Ticket simulasi ${code} berhasil diterbitkan!`);
+      const booking = result.booking;
+      state.reservations.unshift(booking);
+      updateBadges();
+
+      document.querySelectorAll('.booking-addon-cb').forEach((cb) => (cb.checked = false));
+      recalculate(destId);
+
+      openETicketModal(booking, true);
+      window.TeritipApp.showToast(`E-Ticket simulasi ${booking.code} berhasil diterbitkan!`);
+    } catch (err) {
+      const message = window.TeritipAPI.firstErrorMessage(err, 'Gagal menerbitkan e-ticket.');
+      if (errBox) {
+        errBox.textContent = message;
+        errBox.classList.remove('hidden');
+      } else {
+        window.TeritipApp.showToast(message, 'error');
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = previousLabel;
+    }
   }
 
   /* =========================================================================
@@ -535,17 +537,27 @@ window.TeritipBooking = (function () {
     window.TeritipApp.openModal('cancel-modal');
   }
 
-  function confirmCancel() {
-    if (!state.pendingCancelCode) return;
-    const target = state.reservations.find((r) => r.code === state.pendingCancelCode);
-    if (target) {
-      target.status = 'Dibatalkan';
-      save();
-      window.TeritipApp.renderRoute('tiket', null, { preserveScroll: true });
-      window.TeritipApp.showToast(`Reservasi ${target.code} berhasil dibatalkan.`, 'info');
-    }
+  async function confirmCancel() {
+    const code = state.pendingCancelCode;
     state.pendingCancelCode = null;
-    window.TeritipApp.closeModal('cancel-modal');
+    if (!code) return;
+
+    try {
+      const result = await window.TeritipAPI.post(`/bookings/${encodeURIComponent(code)}/cancel`, undefined);
+      const updated = result.booking;
+      const index = state.reservations.findIndex((r) => r.code === updated.code);
+      if (index >= 0) state.reservations[index] = updated;
+      updateBadges();
+      window.TeritipApp.renderRoute('tiket', null, { preserveScroll: true });
+      window.TeritipApp.showToast(`Reservasi ${updated.code} berhasil dibatalkan.`, 'info');
+    } catch (err) {
+      window.TeritipApp.showToast(
+        window.TeritipAPI.firstErrorMessage(err, 'Gagal membatalkan reservasi.'),
+        'error'
+      );
+    } finally {
+      window.TeritipApp.closeModal('cancel-modal');
+    }
   }
 
   function renderTicketsPage() {
@@ -692,12 +704,20 @@ window.TeritipBooking = (function () {
             <div>
               <span class="eyebrow">Riwayat Reservasi</span>
               <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#16262E]">Tiket Saya</h1>
-              <p class="mt-1 text-sm text-[#4B5563]">Seluruh e-ticket tersimpan secara lokal di browser Anda (LocalStorage) tanpa transaksi pembayaran nyata.</p>
+              <p class="mt-1 text-sm text-[#4B5563]">Seluruh e-ticket tersimpan di server Wonderful Teritip dan terikat pada browser ini, tanpa transaksi pembayaran nyata.</p>
             </div>
             <button type="button" onclick="TeritipNav.navigate('#destinasi')" class="px-5 py-2.5 rounded-lg bg-[#0E7C6B] hover:bg-[#0A6254] text-white font-display text-xs font-semibold transition-colors self-start sm:self-auto">
               + Buat Rencana Baru
             </button>
           </div>
+
+          ${
+            state.loadError
+              ? `<div class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                   <strong>Tiket tidak dapat dimuat.</strong> ${esc(state.loadError)}
+                 </div>`
+              : ''
+          }
 
           <div class="flex flex-wrap gap-2 mb-6">${tabsHtml}</div>
 
@@ -709,8 +729,7 @@ window.TeritipBooking = (function () {
 
   return {
     init,
-    save,
-    clearStorage,
+    refresh,
     updateBadges,
     renderBookingCard,
     adjust,
