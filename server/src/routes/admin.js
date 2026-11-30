@@ -3,23 +3,24 @@ const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const db = require('../db');
 const requireAdmin = require('../middleware/requireAdmin');
-const { ApiError, todayISO, toBookingResponse, toReviewResponse } = require('../utils');
+const { ApiError, todayISO, toAdminBookingResponse, toReviewResponse } = require('../utils');
 const {
   loginSchema,
   bookingStatusSchema,
   reviewStatusSchema,
+  bookingCodeSchema,
+  reviewIdSchema,
   parse,
 } = require('../validators');
 
 const router = express.Router();
-const isTest = process.env.NODE_ENV === 'test';
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  skip: () => isTest,
+  skipSuccessfulRequests: true,
   message: {
     error: {
       code: 'RATE_LIMITED',
@@ -67,10 +68,11 @@ router.post('/login', loginLimiter, (req, res, next) => {
   }
 });
 
-router.post('/logout', (req, res) => {
-  req.session.destroy(() => {
-    res.clearCookie('teritip.sid');
-    res.json({ ok: true });
+router.post('/logout', (req, res, next) => {
+  req.session.destroy((err) => {
+    if (err) return next(err);
+    res.clearCookie('teritip.sid', { path: '/' });
+    return res.json({ ok: true });
   });
 });
 
@@ -100,7 +102,7 @@ router.get('/stats', (req, res, next) => {
     const recent = db
       .prepare('SELECT * FROM bookings ORDER BY created_at DESC, id DESC LIMIT 5')
       .all()
-      .map(toBookingResponse);
+      .map(toAdminBookingResponse);
 
     res.json({
       stats: {
@@ -158,7 +160,7 @@ router.get('/bookings', (req, res, next) => {
       .all(...params, limit, offset);
 
     res.json({
-      items: rows.map(toBookingResponse),
+      items: rows.map(toAdminBookingResponse),
       total,
       page,
       limit,
@@ -172,9 +174,8 @@ router.get('/bookings', (req, res, next) => {
 router.patch('/bookings/:code', (req, res, next) => {
   try {
     const data = parse(bookingStatusSchema, req.body);
-    const row = db
-      .prepare('SELECT * FROM bookings WHERE code = ?')
-      .get(String(req.params.code || '').trim());
+    const code = parse(bookingCodeSchema, String(req.params.code || '').trim());
+    const row = db.prepare('SELECT * FROM bookings WHERE code = ?').get(code);
 
     if (!row) throw new ApiError(404, 'BOOKING_NOT_FOUND', 'Booking tidak ditemukan');
 
@@ -186,7 +187,7 @@ router.patch('/bookings/:code', (req, res, next) => {
     ).run(data.status, data.adminNote || '', cancelledAt, row.id);
 
     const updated = db.prepare('SELECT * FROM bookings WHERE id = ?').get(row.id);
-    res.json({ booking: toBookingResponse(updated) });
+    res.json({ booking: toAdminBookingResponse(updated) });
   } catch (err) {
     next(err);
   }
@@ -239,7 +240,8 @@ router.get('/reviews', (req, res, next) => {
 router.patch('/reviews/:id', (req, res, next) => {
   try {
     const data = parse(reviewStatusSchema, req.body);
-    const row = db.prepare('SELECT * FROM reviews WHERE id = ?').get(req.params.id);
+    const id = parse(reviewIdSchema, String(req.params.id || ''));
+    const row = db.prepare('SELECT * FROM reviews WHERE id = ?').get(id);
     if (!row) throw new ApiError(404, 'REVIEW_NOT_FOUND', 'Ulasan tidak ditemukan');
 
     db.prepare('UPDATE reviews SET status = ? WHERE id = ?').run(data.status, row.id);
@@ -252,7 +254,8 @@ router.patch('/reviews/:id', (req, res, next) => {
 
 router.delete('/reviews/:id', (req, res, next) => {
   try {
-    const row = db.prepare('SELECT id FROM reviews WHERE id = ?').get(req.params.id);
+    const id = parse(reviewIdSchema, String(req.params.id || ''));
+    const row = db.prepare('SELECT id FROM reviews WHERE id = ?').get(id);
     if (!row) throw new ApiError(404, 'REVIEW_NOT_FOUND', 'Ulasan tidak ditemukan');
 
     db.prepare('DELETE FROM reviews WHERE id = ?').run(row.id);

@@ -83,5 +83,5 @@ Elemen berikut **bukan fakta resmi pemerintah** dan diberi label eksplisit di an
 
 - Nominal estimasi tiket masuk, tarif parkir, dan paket layanan tambahan (sewa gazebo, pelampung, alat pancing, bibit mangrove, pakan atraksi).
 - Estimasi jam buka pada destinasi yang jam bukanya tidak dipublikasikan di portal resmi (kecuali Pasar Tumpah Pringgondani dan Pemancingan Pondok Nipah yang jam bukanya tercantum di portal resmi).
-- Seluruh proses reservasi, kode booking `TRT-2026-XXXX`, E-Ticket QR, dan pembatalan tiket (disimpan di database SQLite server lokal; tidak ada pembayaran maupun transaksi nyata).
+- Seluruh proses reservasi, kode booking `TRT-2026-XXXXXX`, E-Ticket QR, dan pembatalan tiket (disimpan di database SQLite server lokal; tidak ada pembayaran maupun transaksi nyata).
 - Ulasan pengunjung bawaan (`isSample: true`) dan statistik awal pada halaman Detail Destinasi & Kesan. Menggunakan avatar inisial tanpa foto wajah atau data pribadi warga asli.

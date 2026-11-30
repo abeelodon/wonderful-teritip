@@ -533,11 +533,16 @@
   async function logout() {
     try {
       await api('/admin/logout', { method: 'POST' });
+      showLogin();
+      toast('Anda telah keluar.', 'info');
     } catch (err) {
-      /* diamkan; sesi tetap dihapus di sisi UI */
+      if (err.status === 401) {
+        showLogin();
+        toast('Sesi Anda sudah berakhir.', 'info');
+      } else {
+        toast('Gagal keluar: ' + err.message, 'error');
+      }
     }
-    showLogin();
-    toast('Anda telah keluar.', 'info');
   }
 
   function bindEvents() {

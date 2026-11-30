@@ -2,7 +2,7 @@
 
 Prototipe interaktif *high-fidelity* website pariwisata **Kelurahan Teritip, Kecamatan Balikpapan Timur, Kota Balikpapan** (Tugas Akhir Mata Kuliah **Komputer dan Masyarakat**).
 
-Frontend memakai HTML, CSS, JavaScript, dan Tailwind CSS via CDN. Reservasi simulasi, e-ticket QR, dan ulasan pengunjung kini disimpan terpusat pada backend **Node.js + Express + SQLite** di folder `server/`, lengkap dengan dashboard admin. Lihat [SOURCES.md](SOURCES.md) untuk sumber data dan atribusi aset.
+Frontend memakai HTML, CSS, JavaScript, dan Tailwind CSS via CDN (dipin ke versi 3.4.17). Reservasi simulasi, e-ticket QR, dan ulasan pengunjung kini disimpan terpusat pada backend **Node.js + Express + SQLite** di folder `server/`, lengkap dengan dashboard admin. Lihat [SOURCES.md](SOURCES.md) untuk sumber data dan atribusi aset.
 
 ## Fitur Utama
 
@@ -79,7 +79,14 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Buka `server/.env`, lalu ganti `SESSION_SECRET`, `ADMIN_USERNAME`, dan `ADMIN_PASSWORD`. Setelah itu:
+Buka `server/.env`, lalu sesuaikan:
+
+- `SESSION_SECRET` — wajib minimal 32 karakter dan tidak boleh memakai nilai contoh.
+- `ADMIN_USERNAME` dan `ADMIN_PASSWORD` — password minimal 12 karakter.
+- `HOST` — default `127.0.0.1` (hanya bisa diakses dari laptop sendiri).
+- `TRUST_PROXY` — biarkan `false` untuk lokal; isi jumlah hop proxy jika di-deploy di belakang reverse proxy.
+
+Setelah itu:
 
 ```powershell
 npm start
@@ -91,7 +98,16 @@ Buka:
 - Admin: `http://localhost:3000/admin/`
 - Health check: `http://localhost:3000/api/health`
 
-Saat pertama kali dijalankan, server membuat database `server/data/teritip.db` dan akun admin dari isi `.env`. Jika `ADMIN_PASSWORD` diubah setelah database dibuat, hash admin lama tidak otomatis berubah; hapus `server/data/teritip.db` untuk seed ulang (data demo akan hilang).
+Saat pertama kali dijalankan, server membuat database `server/data/teritip.db` dan akun admin dari isi `.env`.
+
+### Mengganti password admin
+
+```powershell
+cd server
+npm run set-password -- "PasswordBaruYangKuat!"
+```
+
+Perintah ini memperbarui hash di database tanpa menghapus data. Mengubah `ADMIN_PASSWORD` di `.env` setelah database dibuat **tidak** otomatis mengubah password; gunakan perintah di atas.
 
 ### Mode pengembangan
 
@@ -109,12 +125,29 @@ cd server
 npm test
 ```
 
-Test memakai database sementara di folder temp dan tidak menyentuh database demo.
+Test memakai database sementara di folder temp dan tidak menyentuh database demo. Saat ini ada 21 integration test untuk booking, ulasan, admin, keamanan static, dan validasi input.
+
+### Akses dari perangkat lain (opsional)
+
+Untuk demo lewat Wi-Fi/LAN, ubah `HOST=0.0.0.0` di `server/.env`, lalu buka `http://<IP-laptop>:3000/`. Hanya lakukan ini di jaringan tepercaya dan pastikan password admin kuat.
+
+## Keamanan
+
+- Password admin di-hash dengan bcrypt (12 rounds); session memakai cookie `httpOnly`, `SameSite=Strict`, dan `secure` saat `NODE_ENV=production`.
+- Login memakai `session.regenerate` untuk mencegah session fixation; endpoint admin dilindungi middleware dan rate limit.
+- Semua input divalidasi dengan Zod, termasuk tanggal kalender yang benar-benar valid dan batas maksimal satu tahun ke depan.
+- Harga dihitung ulang di server; total dari client tidak dipercaya.
+- SQL memakai prepared statement; tidak ada string SQL yang disusun dari input pengguna.
+- Static server memakai allowlist path. Varian URL ter-encode seperti `/%73erver/data/teritip.db` diuji dan tetap diblokir.
+- Respons API memakai `Cache-Control: no-store`; CSP aktif dengan Tailwind CDN yang dipin ke versi `3.4.17`.
+- Catatan admin tidak pernah dikirim ke response publik `/api/bookings/mine`.
+
+**Sebelum deploy publik**, masih perlu: HTTPS, `NODE_ENV=production`, session store persisten (bukan MemoryStore), rate limit store bersama, backup database, dan kebijakan retensi data pribadi. Untuk demo lokal, konfigurasi saat ini sudah memadai.
 
 ## Catatan Prototipe
 
-- Reservasi, kode booking `TRT-2026-XXXX`, e-ticket QR, dan pembatalan adalah **simulasi akademik**; tidak ada pembayaran atau transaksi nyata.
+- Reservasi, kode booking `TRT-2026-XXXXXX`, e-ticket QR, dan pembatalan adalah **simulasi akademik**; tidak ada pembayaran atau transaksi nyata.
 - Dashboard admin memakai session cookie `httpOnly`. Untuk demo lokal, session disimpan di memori server sehingga restart membuat admin perlu login ulang.
-- Rate limit aktif untuk booking, ulasan, dan login admin.
-- Tailwind CSS dimuat via CDN, jadi tampilan membutuhkan internet. Data booking/ulasan tetap tersimpan lokal di SQLite.
+- Rate limit aktif untuk booking, ulasan, dan login admin. Limiter berbasis memori sehingga cocok untuk satu proses lokal.
+- Tailwind CSS dimuat via CDN yang dipin, jadi tampilan membutuhkan internet. Data booking/ulasan tetap tersimpan lokal di SQLite.
 - Jangan commit `server/.env` atau `server/data/*.db`; keduanya sudah masuk `.gitignore`.

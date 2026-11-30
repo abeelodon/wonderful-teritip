@@ -3,7 +3,7 @@ process.env.DB_PATH = require('node:path').join(
   require('node:os').tmpdir(),
   `teritip-test-${process.pid}-${Date.now()}.db`
 );
-process.env.SESSION_SECRET = 'test-secret-yang-cukup-panjang';
+process.env.SESSION_SECRET = 'test-secret-yang-cukup-panjang-untuk-pengujian-1234567890';
 process.env.ADMIN_USERNAME = 'admin';
 process.env.ADMIN_PASSWORD = 'TestPassword123!';
 
@@ -87,6 +87,13 @@ test('health check merespons ok', async () => {
   assert.equal(data.ok, true);
 });
 
+test('header keamanan dan cache API aktif', async () => {
+  const { res } = await api('/api/health');
+  assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+});
+
 test('booking tanpa X-Visitor-Id ditolak', async () => {
   const { res, data } = await api('/api/bookings', {
     method: 'POST',
@@ -104,7 +111,7 @@ test('membuat booking menghitung tarif di server', async () => {
   });
 
   assert.equal(res.status, 201);
-  assert.match(data.booking.code, /^TRT-\d{4}-\d{4}$/);
+  assert.match(data.booking.code, /^TRT-\d{4}-\d{6}$/);
   assert.equal(data.booking.destinationId, 'pantai-mangrove-pendopo');
   assert.equal(data.booking.status, 'Terkonfirmasi');
   // 2 dewasa x 20.000 + 1 anak x 10.000 + bibit 25.000
@@ -122,6 +129,26 @@ test('tanggal masa lalu ditolak', async () => {
   });
   assert.equal(res.status, 400);
   assert.equal(data.error.code, 'PAST_DATE');
+});
+
+test('tanggal kalender tidak valid dan terlalu jauh ditolak', async () => {
+  for (const date of ['2027-02-31', '2027-13-01', '2027-02-29', '9999-99-99']) {
+    const { res, data } = await api('/api/bookings', {
+      method: 'POST',
+      headers: { 'x-visitor-id': visitorA },
+      body: JSON.stringify({ ...bookingPayload, date }),
+    });
+    assert.equal(res.status, 400, date);
+    assert.equal(data.error.code, 'VALIDATION_ERROR', date);
+  }
+
+  const tooFar = await api('/api/bookings', {
+    method: 'POST',
+    headers: { 'x-visitor-id': visitorA },
+    body: JSON.stringify({ ...bookingPayload, date: '2099-01-01' }),
+  });
+  assert.equal(tooFar.res.status, 400);
+  assert.equal(tooFar.data.error.code, 'DATE_TOO_FAR');
 });
 
 test('addon yang tidak tersedia ditolak', async () => {
@@ -287,6 +314,7 @@ test('admin dapat membatalkan booking dan menambah catatan', async () => {
   const mineB = await api('/api/bookings/mine', { headers: { 'x-visitor-id': visitorB } });
   const found = mineB.data.bookings.find((item) => item.code === code);
   assert.equal(found.status, 'Dibatalkan');
+  assert.ok(!Object.prototype.hasOwnProperty.call(found, 'adminNote'), 'catatan admin tidak boleh bocor ke publik');
 
   const invalid = await api(`/api/admin/bookings/${code}`, {
     method: 'PATCH',
@@ -296,14 +324,59 @@ test('admin dapat membatalkan booking dan menambah catatan', async () => {
   assert.equal(invalid.res.status, 400);
 });
 
-test('static admin dapat diakses tanpa membocorkan source server', async () => {
-  const adminPage = await api('/admin/');
-  assert.equal(adminPage.res.status, 200);
-  assert.match(adminPage.res.headers.get('content-type') || '', /text\/html/);
+test('static publik tetap tersedia', async () => {
+  const paths = ['/', '/css/style.css', '/js/api.js', '/assets/images/fallback-coastal.svg', '/admin/'];
+  for (const path of paths) {
+    const result = await api(path);
+    assert.equal(result.res.status, 200, path);
+  }
+});
 
-  const envFile = await api('/server/.env');
-  assert.equal(envFile.res.status, 404);
-  const dbFile = await api('/server/data/teritip.db');
-  assert.equal(dbFile.res.status, 404);
+test('path ter-encode tidak dapat membocorkan server atau database', async () => {
+  const blockedPaths = [
+    '/server/.env',
+    '/server/data/teritip.db',
+    '/%73erver/data/teritip.db',
+    '/server%2fdata%2fteritip.db',
+    '/%73erver/src/app.js',
+    '/SERVER/package.json',
+    '/%2e%2e/server/data/teritip.db',
+    '/.%2e/server/data/teritip.db',
+    '/%2573erver/data/teritip.db',
+    '/server%5cdata%5cteritip.db',
+    '/admin/../server/.env',
+  ];
+
+  for (const path of blockedPaths) {
+    const result = await api(path);
+    assert.equal(result.res.status, 404, path);
+    assert.ok(!String(result.data).includes('SQLite format'), path);
+    assert.ok(!String(result.data).includes('ADMIN_PASSWORD'), path);
+  }
+});
+
+test('payload terlalu besar ditolak dengan 413', async () => {
+  const result = await api('/api/reviews', {
+    method: 'POST',
+    headers: { 'x-visitor-id': visitorA },
+    body: JSON.stringify({
+      destinationId: 'pantai-mangrove-pendopo',
+      author: 'Tester A',
+      visitType: 'Keluarga',
+      rating: 5,
+      cleanliness: 5,
+      comment: 'a'.repeat(40000),
+    }),
+  });
+  assert.equal(result.res.status, 413);
+  assert.equal(result.data.error.code, 'PAYLOAD_TOO_LARGE');
+});
+
+test('logout menghapus sesi admin', async () => {
+  const loggedOut = await api('/api/admin/logout', { method: 'POST', headers: { cookie } });
+  assert.equal(loggedOut.res.status, 200);
+
+  const me = await api('/api/admin/me', { headers: { cookie } });
+  assert.equal(me.res.status, 401);
 });
 

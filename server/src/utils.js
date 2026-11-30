@@ -67,10 +67,16 @@ function toBookingResponse(row) {
     email: row.email || '',
     bookingMode: row.booking_mode,
     status: row.status,
-    adminNote: row.admin_note || '',
     createdAt: formatDateLabel(row.created_at),
     createdAtIso: row.created_at,
     cancelledAt: row.cancelled_at || null,
+  };
+}
+
+function toAdminBookingResponse(row) {
+  return {
+    ...toBookingResponse(row),
+    adminNote: row.admin_note || '',
   };
 }
 
@@ -97,5 +103,6 @@ module.exports = {
   todayISO,
   isWeekendISO,
   toBookingResponse,
+  toAdminBookingResponse,
   toReviewResponse,
 };

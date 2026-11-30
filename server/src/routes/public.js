@@ -12,14 +12,12 @@ const {
 } = require('../validators');
 
 const router = express.Router();
-const isTest = process.env.NODE_ENV === 'test';
 
 const bookingLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  skip: () => isTest,
   message: { error: { code: 'RATE_LIMITED', message: 'Terlalu banyak reservasi. Coba lagi nanti.' } },
 });
 
@@ -28,7 +26,6 @@ const reviewLimiter = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  skip: () => isTest,
   message: { error: { code: 'RATE_LIMITED', message: 'Terlalu banyak ulasan. Coba lagi nanti.' } },
 });
 
@@ -46,6 +43,15 @@ function requireVisitor(req, res, next) {
   return next();
 }
 
+function maxBookingDateISO() {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() + 1);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 router.post('/bookings', bookingLimiter, requireVisitor, (req, res, next) => {
   try {
     const data = parse(bookingSchema, req.body);
@@ -56,6 +62,9 @@ router.post('/bookings', bookingLimiter, requireVisitor, (req, res, next) => {
 
     if (data.date < todayISO()) {
       throw new ApiError(400, 'PAST_DATE', 'Tanggal kunjungan tidak boleh di masa lalu');
+    }
+    if (data.date > maxBookingDateISO()) {
+      throw new ApiError(400, 'DATE_TOO_FAR', 'Tanggal kunjungan maksimal satu tahun ke depan');
     }
 
     const addonIds = [...new Set(data.addonIds)];
@@ -94,7 +103,7 @@ router.post('/bookings', bookingLimiter, requireVisitor, (req, res, next) => {
     const createdAt = new Date().toISOString();
     let result = null;
     for (let attempt = 0; attempt < 20 && !result; attempt += 1) {
-      const code = `TRT-${new Date().getFullYear()}-${crypto.randomInt(1000, 10000)}`;
+      const code = `TRT-${new Date().getFullYear()}-${crypto.randomInt(100000, 1000000)}`;
       try {
         result = insert.run({
           code,
@@ -179,12 +188,12 @@ router.get('/reviews', (req, res, next) => {
     if (destinationId) {
       rows = db
         .prepare(
-          "SELECT * FROM reviews WHERE status = 'published' AND destination_id = ? ORDER BY created_ts DESC"
+          "SELECT * FROM reviews WHERE status = 'published' AND destination_id = ? ORDER BY created_ts DESC LIMIT 500"
         )
         .all(destinationId);
     } else {
       rows = db
-        .prepare("SELECT * FROM reviews WHERE status = 'published' ORDER BY created_ts DESC")
+        .prepare("SELECT * FROM reviews WHERE status = 'published' ORDER BY created_ts DESC LIMIT 500")
         .all();
     }
     res.json({ reviews: rows.map(toReviewResponse) });

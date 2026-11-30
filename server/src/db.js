@@ -75,18 +75,33 @@ function seedAdmin() {
   const row = db.prepare('SELECT COUNT(*) AS total FROM admins').get();
   if (row.total > 0) return;
 
-  if (!config.adminPassword) {
+  const weakPasswords = new Set([
+    'ganti-password-ini',
+    'password',
+    'password123',
+    'admin',
+    'admin123',
+    '12345678',
+    'qwerty123',
+  ]);
+  if (
+    !config.adminPassword ||
+    config.adminPassword.length < 12 ||
+    weakPasswords.has(config.adminPassword.toLowerCase())
+  ) {
     throw new Error(
-      'Belum ada admin dan ADMIN_PASSWORD kosong. Isi ADMIN_USERNAME/ADMIN_PASSWORD di server/.env.'
+      'ADMIN_PASSWORD wajib diisi minimal 12 karakter dan bukan password contoh. Perbarui server/.env.'
     );
   }
 
-  const hash = bcrypt.hashSync(config.adminPassword, 10);
+  const hash = bcrypt.hashSync(config.adminPassword, 12);
   db.prepare(
     'INSERT INTO admins (username, password_hash, created_at) VALUES (?, ?, ?)'
   ).run(config.adminUsername, hash, new Date().toISOString());
 
-  console.log(`[db] Admin awal dibuat: ${config.adminUsername}. Segera ganti password di server/.env.`);
+  console.log(
+    `[db] Admin awal dibuat: ${config.adminUsername}. Ganti password dengan "npm run set-password -- <password-baru>".`
+  );
 }
 
 seedAdmin();

@@ -19,9 +19,28 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  if (err && (err.type === 'entity.too.large' || err.status === 413)) {
+    return res.status(413).json({
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'Payload request terlalu besar (maksimal 32 KB)' },
+    });
+  }
+
   if (err instanceof ApiError) {
     return res.status(err.status).json({
       error: { code: err.code, message: err.message, fields: err.fields },
+    });
+  }
+
+  const status = Number(err && (err.status || err.statusCode));
+  if (Number.isInteger(status) && status >= 400 && status < 500) {
+    const message =
+      status === 403
+        ? 'Akses ditolak'
+        : status === 404
+          ? 'Tidak ditemukan'
+          : 'Permintaan tidak valid';
+    return res.status(status).json({
+      error: { code: 'REQUEST_ERROR', message },
     });
   }
 
