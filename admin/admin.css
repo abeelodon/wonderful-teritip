@@ -1,0 +1,84 @@
+.admin-tab {
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  font-family: "Plus Jakarta Sans", "Open Sans", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.admin-tab:hover {
+  color: #0e7c6b;
+  background: #f1f7f5;
+}
+
+.admin-tab.is-active {
+  color: #ffffff;
+  background: #0e7c6b;
+}
+
+.admin-stat-card {
+  background: #fff;
+  border: 1px solid #dde7e5;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.admin-table th {
+  text-align: left;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  background: #f7f9f9;
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 0.875rem 1rem;
+  border-top: 1px solid #eef3f2;
+  vertical-align: top;
+}
+
+.admin-table tbody tr:hover {
+  background: #fafcfb;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-badge.is-active {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.admin-badge.is-cancelled {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+.admin-badge.is-hidden {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}

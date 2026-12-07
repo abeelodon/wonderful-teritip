@@ -16,7 +16,7 @@
   />
 
   <!-- Tailwind CSS CDN + Sinkronisasi Font System -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -564,11 +564,11 @@
       </div>
       <div class="space-y-2.5 text-xs sm:text-sm text-[#475569] leading-relaxed">
         <p><strong>Wonderful Teritip</strong> merupakan prototipe tugas akhir mata kuliah <em>Komputer dan Masyarakat</em> untuk memperkenalkan potensi pariwisata Kelurahan Teritip, Balikpapan Timur.</p>
-        <p>Data reservasi e-ticket QR dan ulasan tersimpan secara lokal di browser (LocalStorage) tanpa transaksi pembayaran nyata dan tanpa mengumpulkan NIK atau alamat rumah.</p>
+        <p>Data reservasi e-ticket QR dan ulasan tersimpan di server lokal Wonderful Teritip. Tidak ada transaksi pembayaran nyata dan tidak mengumpulkan NIK atau alamat rumah.</p>
       </div>
       <div class="pt-3 border-t border-[#E5ECEB] flex flex-wrap items-center justify-between gap-2.5">
-        <button type="button" onclick="TeritipApp.resetAllPrototypeData()" class="px-4 py-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors">
-          Reset Data LocalStorage
+        <button type="button" onclick="TeritipApp.resetAllPrototypeData()" class="px-4 py-2.5 rounded-lg bg-[#F1F5F5] hover:bg-[#E5ECEB] text-[#16262E] border border-[#D5E0DF] text-xs font-semibold transition-colors">
+          Muat Ulang Data Server
         </button>
         <button type="button" onclick="TeritipApp.closeModal('proto-modal')" class="px-5 py-2.5 rounded-lg bg-[#16262E] text-white text-xs font-semibold hover:bg-[#0E7C6B] transition-colors">
           Mengerti
@@ -580,6 +580,7 @@
   <!-- Scripts Modular -->
   <script src="js/qrcode.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/navigation.js"></script>
   <script src="js/hero-slider.js"></script>
   <script src="js/reviews.js"></script>
